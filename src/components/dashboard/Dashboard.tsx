@@ -203,7 +203,7 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
   const [metersToStart, setMetersToStart] = useState<number | null>(null);
   const isHeadingToStart = isNavigating && metersToStart != null;
   const getMetersToRouteStartRef = useRef<(() => number | null) | null>(null);
-  // Set when the rider taps Start too far from the route to begin, until they choose what to do
+  // Set when the rider taps Start too far from the route to begin, until they dismiss it
   const [farFromStartMeters, setFarFromStartMeters] = useState<number | null>(null);
 
   // The warning is about one attempt to start one route
@@ -328,8 +328,8 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
   const TOO_FAR_KM = 30;
   const MIN_MOVE_BEFORE_AUTO_ADVANCE_METERS = 12;
   const STEP_ADVANCE_THRESHOLD_METERS = 18;
-  // Farther than this from the route, Start asks first: following the rider from here would
-  // take the map away from the route
+  // Farther than this from the route, Start says so instead of beginning. Getting across town
+  // is a job for a maps app, and following the rider would take the map away from the route
   const FAR_FROM_START_METERS = 2000;
 
   // Routes open as a preview; tracking, following and step guidance begin only when the rider
@@ -1370,8 +1370,7 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
               isPreview={navigation.status === "ready"}
               onStart={handleStartTapped}
               farFromStartText={farFromStartMeters != null ? formatStepDistance(farFromStartMeters) : undefined}
-              onHeadThere={startNavigation}
-              onNotNow={() => setFarFromStartMeters(null)}
+              onFarFromStartDismiss={() => setFarFromStartMeters(null)}
               headToStartText={isHeadingToStart ? formatStepDistance(metersToStart) : undefined}
               isOffRoute={isOffRoute && isNavigating}
               isRejoinShown={rejoinRequested}

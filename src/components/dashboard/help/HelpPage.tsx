@@ -101,8 +101,8 @@ const TOPICS: Topic[] = [
       <>
         <p>
           If you tap Start away from where the route begins, Hillfinder guides you to its start
-          first, then along the route. If the start is more than 2 km (about 1.2 miles) away, it
-          asks before heading there.
+          first, then along the route. If the start is more than 2 km (about 1.2 miles) away,
+          you’ll need to get closer before navigation can begin.
         </p>
         <p>
           If you leave the route, Hillfinder tells you. Tap <b>Show the way back</b> to see how to
