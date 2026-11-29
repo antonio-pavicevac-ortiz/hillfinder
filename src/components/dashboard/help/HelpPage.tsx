@@ -124,8 +124,8 @@ const TOPICS: Topic[] = [
           you’ll need to get closer before navigation can begin.
         </p>
         <p>
-          If you leave the route, Hillfinder tells you. Tap <b>Show the way back</b> to see how to
-          return, or <b>New route from here</b> to start fresh from where you are.
+          If you leave the route, Hillfinder tells you. Tap <b>Back to route</b> to see how to
+          return, or <b>New route</b> to start fresh from where you are.
         </p>
       </>
     ),
