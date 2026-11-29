@@ -23,7 +23,7 @@ import {
 } from "@/lib/map/directionsApi";
 import { findDownhillNearby } from "@/lib/map/findDownhillNearby";
 import { getLocationOnce, setBackgroundLocation, watchLocation } from "@/lib/native/location";
-import { createCircleEl, reverseGeocodeName } from "@/lib/map/markerElements";
+import { addMarkerLabel, createCircleEl, reverseGeocodeName } from "@/lib/map/markerElements";
 import { computeRouteStats, scoreEasy, scoreHard } from "@/lib/map/routeDifficulty";
 import {
   detourWaypointRings,
@@ -47,7 +47,7 @@ import { findRejoinPoint, snapPointToRoute } from "@/lib/navigation/routeSnap";
 import type { SaveRoutePayload, SavedRouteRecord } from "@/types/saved-route";
 
 import mapboxgl from "mapbox-gl";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { toast } from "sonner";
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 
@@ -60,6 +60,9 @@ const REACHED_START_METERS = 25;
 const APPROXIMATE_LOCATION_METERS = 1000;
 // Before a route exists, a newer reading this far from the start moves the start to it
 const START_REFRESH_METERS = 50;
+// A start farther than this from the rider gets a Start label, and the rider a You marker, so
+// the start isn't mistaken for where they are. Closer than this is within GPS wobble
+const START_APART_METERS = 30;
 // How long a finger rests on the map before the Start here / Go here menu opens
 const LONG_PRESS_MS = 500;
 // A press that drifts further than this is a pan, not a long press
@@ -115,6 +118,7 @@ export default function DashboardMap({
   onNavigationLocationChange,
   onOffRouteChange,
   onHeadToStartChange,
+  getMetersToRouteStartRef,
   onLocationApproximateChange,
   onStartDragged,
   onStartPicked,
@@ -154,6 +158,9 @@ export default function DashboardMap({
   onOffRouteChange?: (isOffRoute: boolean) => void;
   // Meters left to the start of the route while the rider rides there; null once they reach it
   onHeadToStartChange?: (metersToStart: number | null) => void;
+  // Filled in by the map: how far the rider is from the start of the route showing, or null
+  // when that isn't reliably known
+  getMetersToRouteStartRef?: MutableRefObject<(() => number | null) | null>;
   onLocationApproximateChange?: (isApproximate: boolean) => void;
   // The rider dragged the start marker, choosing the start themselves
   onStartDragged?: () => void;
@@ -248,6 +255,8 @@ export default function DashboardMap({
   const fromMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const destMarkerRef = useRef<mapboxgl.Marker | null>(null);
   const latestDeviceLocationRef = useRef<mapboxgl.LngLat | null>(null);
+  const startLabelRef = useRef<HTMLElement | null>(null);
+  const youMarkerRef = useRef<mapboxgl.Marker | null>(null);
 
   const tileCacheRef = useRef<Map<TileKey, Promise<Uint8ClampedArray>>>(new Map());
 
@@ -354,16 +363,46 @@ export default function DashboardMap({
     onFromPicked({ name, lat: lngLat.lat, lng: lngLat.lng });
   }
 
+  // Tells the start apart from the rider once they're in different places. While navigating,
+  // the puck is the rider, so only the start's label shows
+  function syncStartAndYou(map: mapboxgl.Map) {
+    const start = fromMarkerRef.current?.getLngLat();
+    const here = latestDeviceLocationRef.current;
+    const isApart =
+      !!start && !!here && !locationApproximateRef.current && start.distanceTo(here) > START_APART_METERS;
+
+    if (startLabelRef.current) startLabelRef.current.style.display = isApart ? "block" : "none";
+
+    if (!isApart || isNavigatingRef.current) {
+      youMarkerRef.current?.remove();
+      youMarkerRef.current = null;
+      return;
+    }
+
+    if (youMarkerRef.current) {
+      youMarkerRef.current.setLngLat(here);
+      return;
+    }
+
+    // The same look as the puck that follows the ride, without its heading arrow
+    const el = createNavigationPuck({ showHeading: false });
+    addMarkerLabel(el, "You").style.display = "block";
+    youMarkerRef.current = new mapboxgl.Marker({ element: el, anchor: "center" }).setLngLat(here).addTo(map);
+    el.style.zIndex = "6";
+  }
+
   function ensureFromMarker(map: mapboxgl.Map, lngLat: mapboxgl.LngLatLike) {
     if (fromMarkerRef.current) {
       fromMarkerRef.current.setLngLat(lngLat);
       fromMarkerRef.current.setDraggable(!isNavigatingRef.current);
       fromMarkerRef.current.getElement().style.removeProperty("display");
       fromMarkerRef.current.getElement().style.removeProperty("opacity");
+      syncStartAndYou(map);
       return fromMarkerRef.current;
     }
 
     const el = createCircleEl("#16a34a");
+    startLabelRef.current = addMarkerLabel(el, "Start");
     const marker = new mapboxgl.Marker({ element: el, draggable: !isNavigatingRef.current, anchor: "center" })
       .setLngLat(lngLat)
       .addTo(map);
@@ -371,6 +410,7 @@ export default function DashboardMap({
     marker.getElement().style.zIndex = "8";
 
     marker.on("dragstart", () => invalidateRouteNow());
+    marker.on("drag", () => syncStartAndYou(map));
 
     marker.on("dragend", () => {
       invalidateRouteNow();
@@ -389,6 +429,7 @@ export default function DashboardMap({
     });
 
     fromMarkerRef.current = marker;
+    syncStartAndYou(map);
     return marker;
   }
 
@@ -1558,6 +1599,7 @@ export default function DashboardMap({
             const zoom = locationApproximateRef.current ? 12 : 15;
             map.flyTo({ center: [longitude, latitude], zoom, essential: true });
           }
+          syncStartAndYou(map);
         },
         () => {}
       );
@@ -1724,6 +1766,7 @@ export default function DashboardMap({
           }
 
           previousDeviceLocationRef.current = ll;
+          syncStartAndYou(map);
         },
         () => {}
       );
@@ -1745,6 +1788,9 @@ export default function DashboardMap({
       } catch {}
       fromMarkerRef.current = null;
       destMarkerRef.current = null;
+      youMarkerRef.current?.remove();
+      youMarkerRef.current = null;
+      startLabelRef.current = null;
 
       try {
         sweepRef.current.destroy(map);
@@ -2210,6 +2256,19 @@ export default function DashboardMap({
   }, [selectedVariant, routeActive]);
 
   useEffect(() => {
+    if (!getMetersToRouteStartRef) return;
+    getMetersToRouteStartRef.current = () => {
+      const here = latestDeviceLocationRef.current;
+      const routeStart = getActiveVariantCoords()?.[0];
+      if (!here || !routeStart || locationApproximateRef.current) return null;
+      return here.distanceTo(new mapboxgl.LngLat(...routeStart));
+    };
+    return () => {
+      getMetersToRouteStartRef.current = null;
+    };
+  }, [getMetersToRouteStartRef]);
+
+  useEffect(() => {
     routeActiveRef.current = !!routeActive;
   }, [routeActive]);
 
@@ -2233,6 +2292,7 @@ export default function DashboardMap({
     const map = mapRef.current;
     if (map) clearRejoin(map);
     if (!map) return;
+    syncStartAndYou(map);
 
     if (isNavigatingRef.current) {
       const here = latestDeviceLocationRef.current;

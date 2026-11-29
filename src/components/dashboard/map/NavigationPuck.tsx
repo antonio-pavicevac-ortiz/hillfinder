@@ -1,5 +1,7 @@
-export function createNavigationPuck() {
+export function createNavigationPuck({ showHeading = true }: { showHeading?: boolean } = {}) {
   const el = document.createElement("div");
+  const body = document.createElement("div");
+  body.className = "hf-navigation-puck__body";
 
   let currentRotation = 0;
   (el as any).__setRotation = (deg: number) => {
@@ -12,19 +14,26 @@ export function createNavigationPuck() {
     if (delta < -180) delta += 360;
 
     currentRotation += delta;
-    el.style.transform = `rotate(${currentRotation}deg)`;
+    // Mapbox positions the marker with the outer element's transform; rotating that instead
+    // would throw the puck into the corner of the map
+    body.style.transform = `rotate(${currentRotation}deg)`;
   };
 
   el.className = "hf-navigation-puck";
 
-  el.innerHTML = `
+  body.innerHTML = `
     <div class="hf-navigation-puck__glow" aria-hidden="true"></div>
     <div class="hf-navigation-puck__pulse" aria-hidden="true"></div>
     <div class="hf-navigation-puck__core" aria-hidden="true">
       <span class="hf-navigation-puck__dot"></span>
     </div>
-    <div class="hf-navigation-puck__nose" aria-hidden="true"></div>
+    ${showHeading ? '<div class="hf-navigation-puck__nose" aria-hidden="true"></div>' : ""}
   `;
+
+  el.appendChild(body);
+
+  // Two pucks in the map's layout flow would push each other out of place
+  if (!showHeading) el.style.position = "absolute";
 
   if (typeof document !== "undefined" && !document.getElementById("hf-navigation-puck-styles")) {
     const style = document.createElement("style");
@@ -35,8 +44,13 @@ export function createNavigationPuck() {
         width: 28px;
         height: 28px;
         pointer-events: none;
-        transform-origin: center;
         transition: none;
+      }
+
+      .hf-navigation-puck__body {
+        position: absolute;
+        inset: 0;
+        transform-origin: center;
       }
 
       .hf-navigation-puck__glow {

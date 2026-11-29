@@ -22,6 +22,10 @@ type NavigationCardProps = {
   totalSteps: number;
   isPreview?: boolean;
   onStart?: () => void;
+  // Set after tapping Start too far from the route to begin: how far its start is
+  farFromStartText?: string;
+  onHeadThere?: () => void;
+  onNotNow?: () => void;
   // Distance to the route's start while the rider rides there before the route begins
   headToStartText?: string;
   isOffRoute?: boolean;
@@ -49,6 +53,9 @@ export default function NavigationCard({
   totalSteps,
   isPreview = false,
   onStart,
+  farFromStartText,
+  onHeadThere,
+  onNotNow,
   headToStartText,
   isOffRoute = false,
   isRejoinShown = false,
@@ -97,6 +104,36 @@ export default function NavigationCard({
           >
             <Check size={16} aria-hidden="true" />
             Done
+          </button>
+        </div>
+      </CardShell>
+    );
+  }
+
+  if (isPreview && farFromStartText) {
+    return (
+      <CardShell>
+        <div role="status" aria-live="polite" className="px-3.5 pt-3.5 pb-3">
+          <div className="text-[1.05rem] font-semibold leading-5 text-slate-900 dark:text-white">
+            You’re {farFromStartText} from the start
+          </div>
+          <div className="mt-1.5 text-[13px] text-slate-800 dark:text-slate-300">
+            Navigation follows your real location, so get closer to begin.
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 border-t border-black/5 dark:border-white/10 px-3 py-3">
+          <button
+            onClick={onHeadThere}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-600/40 bg-blue-600 px-2 py-1 text-[13px] font-semibold text-white shadow-md transition hover:bg-blue-700 active:scale-95 active:bg-blue-800"
+          >
+            Head there anyway
+          </button>
+          <button
+            onClick={onNotNow}
+            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/50 dark:border-slate-600/50 bg-white/55 dark:bg-slate-800/55 px-2 py-1 text-[13px] font-semibold text-slate-800 dark:text-slate-200 shadow-md backdrop-blur-md transition hover:bg-white/65 dark:hover:bg-slate-800/70 active:scale-95"
+          >
+            Not now
           </button>
         </div>
       </CardShell>
