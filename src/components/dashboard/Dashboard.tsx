@@ -23,6 +23,7 @@ import type { DashboardUser } from "@/types/user";
 
 import { useTheme } from "next-themes";
 
+import { useKeepScreenOn } from "@/hooks/useKeepScreenOn";
 import { useOnlineStatus } from "@/hooks/useOnlineStatus";
 import {
   clearDashboardSession,
@@ -221,6 +222,7 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
   const { resolvedTheme } = useTheme();
   const theme = (resolvedTheme === "dark" ? "dark" : "light") as "light" | "dark";
   const isOnline = useOnlineStatus();
+  useKeepScreenOn(isNavigating);
 
   // ── Session restore ────────────────────────────────────────────────────────
   // Runs once on mount. Reads persisted session from localStorage and
