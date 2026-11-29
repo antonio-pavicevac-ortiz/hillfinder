@@ -8,6 +8,7 @@ import {
   MousePointerClick,
   Palette,
   RotateCcw,
+  Smartphone,
   TrendingDown,
   type LucideIcon,
 } from "lucide-react";
@@ -83,12 +84,30 @@ const TOPICS: Topic[] = [
       <>
         <p>
           Tap <b>Start</b> to begin. Turn on <b>Voice Guidance</b> in Settings and Hillfinder speaks
-          each turn, so you can lock your phone and keep it in your pocket. The speaker button on the
-          directions card mutes it.
+          each turn. In the iPhone app, you can lock your phone and keep it in your pocket. The
+          speaker button on the directions card mutes it.
         </p>
         <p>
-          In the iPhone app, your next turn and how far away it is also show on the lock screen and
-          in the Dynamic Island.
+          Your next turn and how far away it is also show on the iPhone’s lock screen and in the
+          Dynamic Island.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: "On Android, or in a browser",
+    icon: Smartphone,
+    iconClassName: "bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-400",
+    body: (
+      <>
+        <p>
+          Hillfinder works in your browser at <b>hillfinder.io</b>. On Android, open it in Chrome and
+          choose <b>Add to Home screen</b> from Chrome’s menu to open it like an app.
+        </p>
+        <p>
+          Keep Hillfinder open and your screen on while you ride: directions can stop if the phone
+          locks. Hillfinder asks your browser to keep the screen on until the ride ends, but it can
+          still turn off, such as in battery saver.
         </p>
       </>
     ),
