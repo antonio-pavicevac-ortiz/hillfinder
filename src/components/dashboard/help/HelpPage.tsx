@@ -56,6 +56,10 @@ const TOPICS: Topic[] = [
           You can also type a start in Plan Your Route: tap <b>Change</b> next to From. The start and
           destination can be up to 30 km (about 18 miles) apart.
         </p>
+        <p>
+          Once the start is away from you, the green dot is labeled <b>Start</b> and a separate
+          marker labeled <b>You</b> shows where you are.
+        </p>
       </>
     ),
   },
@@ -97,7 +101,8 @@ const TOPICS: Topic[] = [
       <>
         <p>
           If you tap Start away from where the route begins, Hillfinder guides you to its start
-          first, then along the route.
+          first, then along the route. If the start is more than 2 km (about 1.2 miles) away, it
+          asks before heading there.
         </p>
         <p>
           If you leave the route, Hillfinder tells you. Tap <b>Show the way back</b> to see how to

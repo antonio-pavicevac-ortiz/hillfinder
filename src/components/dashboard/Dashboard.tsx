@@ -202,6 +202,14 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
   // Meters left while the rider rides to the start of the route; null once on it
   const [metersToStart, setMetersToStart] = useState<number | null>(null);
   const isHeadingToStart = isNavigating && metersToStart != null;
+  const getMetersToRouteStartRef = useRef<(() => number | null) | null>(null);
+  // Set when the rider taps Start too far from the route to begin, until they choose what to do
+  const [farFromStartMeters, setFarFromStartMeters] = useState<number | null>(null);
+
+  // The warning is about one attempt to start one route
+  useEffect(() => {
+    setFarFromStartMeters(null);
+  }, [navigation.steps, navigation.status]);
 
   const currentNavStep = activeNavSteps[currentStepIndex];
   const nextNavStep = activeNavSteps[currentStepIndex + 1];
@@ -320,6 +328,9 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
   const TOO_FAR_KM = 30;
   const MIN_MOVE_BEFORE_AUTO_ADVANCE_METERS = 12;
   const STEP_ADVANCE_THRESHOLD_METERS = 18;
+  // Farther than this from the route, Start asks first: following the rider from here would
+  // take the map away from the route
+  const FAR_FROM_START_METERS = 2000;
 
   // Routes open as a preview; tracking, following and step guidance begin only when the rider
   // taps Start. Voice is separate: it decides whether the steps are spoken
@@ -328,6 +339,15 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
     setRideSummary(null);
     dispatchNavigation({ type: "GO_TO_STEP", index: 0 });
     dispatchNavigation({ type: "START" });
+  }
+
+  function handleStartTapped() {
+    const meters = getMetersToRouteStartRef.current?.() ?? null;
+    if (meters != null && meters > FAR_FROM_START_METERS) {
+      setFarFromStartMeters(meters);
+      return;
+    }
+    startNavigation();
   }
 
   // End (mid-ride) and Done (after arriving) both go back to the preview of the same route,
@@ -1174,6 +1194,7 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
         }}
         onOffRouteChange={setIsOffRoute}
         onHeadToStartChange={setMetersToStart}
+        getMetersToRouteStartRef={getMetersToRouteStartRef}
         onLocationApproximateChange={setLocationApproximate}
         onStartDragged={() => setStartPinned(true)}
         onStartPicked={(loc) => {
@@ -1347,7 +1368,10 @@ export default function Dashboard({ user, voiceEnabled, setVoiceEnabled }: Dashb
               stepIndex={currentStepIndex}
               totalSteps={activeNavSteps.length}
               isPreview={navigation.status === "ready"}
-              onStart={startNavigation}
+              onStart={handleStartTapped}
+              farFromStartText={farFromStartMeters != null ? formatStepDistance(farFromStartMeters) : undefined}
+              onHeadThere={startNavigation}
+              onNotNow={() => setFarFromStartMeters(null)}
               headToStartText={isHeadingToStart ? formatStepDistance(metersToStart) : undefined}
               isOffRoute={isOffRoute && isNavigating}
               isRejoinShown={rejoinRequested}
