@@ -211,7 +211,7 @@ export default function NavigationCard({
               onClick={onNewRouteFromHere}
               disabled={!canStartNewRoute}
               aria-label="New route from here"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-white/50 dark:border-slate-600/50 bg-white/55 dark:bg-slate-800/55 px-2 text-[13px] font-semibold text-slate-800 dark:text-slate-200 shadow-md backdrop-blur-md transition hover:bg-white/65 dark:hover:bg-slate-800/70 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-400/70 dark:border-amber-500/50 bg-amber-200 dark:bg-amber-900 px-2 text-[13px] font-semibold text-amber-950 dark:text-amber-100 shadow-md transition hover:bg-amber-300 dark:hover:bg-amber-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
             >
               <RefreshCw size={15} aria-hidden="true" />
               New route
@@ -223,15 +223,19 @@ export default function NavigationCard({
       <div className="flex items-center justify-between gap-3 border-t border-black/5 dark:border-white/10 px-3 py-3">
         <button
           onClick={onToggleMute}
-          className="inline-flex h-11 items-center gap-2 rounded-2xl border border-white/50 dark:border-slate-600/50 bg-white/55 dark:bg-slate-800/55 px-3.5 text-slate-800 dark:text-slate-200 shadow-md backdrop-blur-md transition hover:bg-white/65 dark:hover:bg-slate-800/70 active:scale-95 active:bg-white/75 dark:active:bg-slate-800/80"
+          className={`inline-flex h-11 items-center gap-2 rounded-2xl border px-3.5 shadow-md backdrop-blur-md transition active:scale-95 ${
+            isMuted
+              ? "border-white/50 dark:border-slate-600/50 bg-white/55 dark:bg-slate-800/55 text-slate-700 dark:text-slate-300 hover:bg-white/65 dark:hover:bg-slate-800/70 active:bg-white/75 dark:active:bg-slate-800/80"
+              : "border-emerald-300/80 dark:border-emerald-700/70 bg-emerald-100 dark:bg-emerald-900 text-emerald-900 dark:text-emerald-200 hover:bg-emerald-200 dark:hover:bg-emerald-800"
+          }`}
           aria-label={isMuted ? "Unmute voice guidance" : "Mute voice guidance"}
         >
           {isMuted ? (
-            <VolumeX size={18} className="text-slate-700 dark:text-slate-300" />
+            <VolumeX size={18} />
           ) : (
-            <Volume2 size={18} className="text-slate-700 dark:text-slate-300" />
+            <Volume2 size={18} />
           )}
-          <span className="text-[12px] font-semibold text-slate-700 dark:text-slate-300">
+          <span className="text-[12px] font-semibold">
             {isMuted ? "Muted" : "Voice"}
           </span>
         </button>
