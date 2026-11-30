@@ -238,6 +238,30 @@ body {
   justify-content: center !important;
 }
 
+/* Toast buttons take the toast's own color; Sonner's default is black. Not !important, so a
+   toast can still style its own button inline */
+[data-sonner-toast][data-styled="true"].hf-toast [data-button] {
+  border-radius: 9999px;
+  padding-left: 12px;
+  padding-right: 12px;
+  font-weight: 600;
+  background: #047857;
+  color: #ffffff;
+}
+
+[data-sonner-toast][data-styled="true"].hf-toast [data-button]:hover {
+  background: #065f46;
+}
+
+.dark [data-sonner-toast][data-styled="true"].hf-toast [data-button] {
+  background: #34d399;
+  color: #022c22;
+}
+
+.dark [data-sonner-toast][data-styled="true"].hf-toast [data-button]:hover {
+  background: #6ee7b7;
+}
+
 [data-sonner-toast][data-styled="true"].hf-toast-centered [data-button] {
   grid-column: 2;
   grid-row: 2;
