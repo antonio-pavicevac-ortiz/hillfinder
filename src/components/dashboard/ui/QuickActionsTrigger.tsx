@@ -12,12 +12,12 @@ export default function QuickActionsTrigger({ onOpen }: Props) {
       className="
         touch-manipulation
         px-6 py-2
-        bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900
+        bg-white/90 dark:bg-slate-900/90
         rounded-full
-        border border-emerald-600/40
+        border border-white/60 dark:border-slate-700/60
         shadow-md
-        text-white
-        font-semibold
+        text-gray-700 dark:text-slate-200
+        font-medium
         transition-colors
       "
     >
